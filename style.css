@@ -331,6 +331,12 @@ button { font: inherit; }
   max-width: 62ch;
 }
 .section-cta { margin-top: 48px; text-align: center; }
+.section-cta-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
 
 /* ---------- 회사 소개 ---------- */
 .about { background: var(--white); }
