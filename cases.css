@@ -392,3 +392,136 @@ body.lb-open { overflow: hidden; }
   .tile img, .chip, .lb-btn { transition: none; }
   .tile:hover img, .tile:focus-visible img { transform: none; }
 }
+
+/* ============================================================
+   메인 페이지(#cases) — 페이지형 카드 그리드 + 페이지네이션
+   모바일 2열×3줄(6곳) · PC 3열×3줄(9곳)
+   ============================================================ */
+.case-gallery [hidden] { display: none !important; }
+
+.case-mosaic {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px 22px;
+  margin-top: 4px;
+}
+.case-item[hidden] { display: none !important; }
+
+.case-tile { border-radius: 10px; }
+
+.case-cap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px 2px 0;
+}
+.case-badge {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(47, 107, 255, .10);
+  color: var(--blue-600);
+  font-size: .74rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.case-name {
+  display: block;
+  max-width: 100%;
+  color: var(--ink);
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -.01em;
+  overflow-wrap: anywhere;
+}
+.case-meta {
+  display: block;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: .85rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 페이지네이션 ---------- */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 36px;
+}
+.pager-btn,
+.pager-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 11px;
+  background: #fff;
+  color: var(--navy-900);
+  font-weight: 700;
+  font-size: .93rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.pager-btn:hover:not(:disabled),
+.pager-num:hover { border-color: var(--navy-900); }
+.pager-btn:disabled { opacity: .38; cursor: default; }
+.pager-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pager-prev { padding-left: 10px; }
+.pager-next { padding-right: 10px; }
+.pager-pages { display: flex; align-items: center; gap: 6px; }
+.pager-num { padding: 0 8px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.pager-num.is-active {
+  background: var(--navy-900);
+  border-color: var(--navy-900);
+  color: #fff;
+}
+.pager-ellipsis {
+  min-width: 22px;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 700;
+}
+.pager-status {
+  min-width: 74px;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: .88rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+  .case-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+  .case-cap { padding: 9px 1px 0; gap: 4px; }
+  .case-badge { padding: 3px 8px; font-size: .68rem; }
+  .case-name { font-size: .96rem; }
+  .case-meta { font-size: .8rem; }
+  .pager { gap: 6px; margin-top: 28px; }
+  .pager-pages { display: none; }
+  .pager-btn { padding: 0 13px; font-size: .9rem; }
+  .pager-status { min-width: 64px; font-size: .88rem; }
+}

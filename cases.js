@@ -1,43 +1,231 @@
-/* 공간음향 — 시공사례 전체 페이지 (cases.html)
-   1) 분류 칩 필터  2) 사진 라이트박스(크게 보기 · 이전/다음 · 키보드 · 스와이프) */
+/* 공간음향 — 시공사례
+   1) 분류 칩 필터
+   2) 메인 페이지(#case-mosaic): 페이지네이션 — 모바일 2열×3줄(6곳), PC 3열×3줄(9곳)
+   3) 사진 라이트박스(크게 보기 · 이전/다음 · 키보드 · 스와이프) */
 (function () {
   "use strict";
 
-  /* ---------- 1) 분류 칩 ---------- */
   var chips = Array.prototype.slice.call(document.querySelectorAll(".chip[data-cat]"));
-  var sections = Array.prototype.slice.call(document.querySelectorAll(".gallery-section[data-cat]"));
   var chipsBar = document.querySelector(".chips-bar");
+  var mosaicList = document.getElementById("case-mosaic");
 
-  function applyFilter(cat) {
+  function setActiveChip(cat) {
     chips.forEach(function (chip) {
       var active = chip.getAttribute("data-cat") === cat;
       chip.classList.toggle("is-active", active);
       chip.setAttribute("aria-pressed", active ? "true" : "false");
     });
-    sections.forEach(function (sec) {
-      var show = cat === "all" || sec.getAttribute("data-cat") === cat;
-      if (show) sec.removeAttribute("hidden");
-      else sec.setAttribute("hidden", "");
-    });
   }
 
-  if (chips.length && sections.length) {
-    chips.forEach(function (chip) {
-      chip.addEventListener("click", function () {
-        var cat = chip.getAttribute("data-cat");
-        applyFilter(cat);
-        // 칩 줄이 화면 위에 고정된 채로, 고른 분류의 첫 부분이 바로 보이게 맞춘다.
-        var gallery = document.querySelector(".gallery");
-        if (!gallery || !chipsBar) return;
-        var header = document.querySelector(".site-header");
-        var stuckTop = (header ? header.getBoundingClientRect().height : 72) +
-          chipsBar.getBoundingClientRect().height;
-        var gy = gallery.getBoundingClientRect().top + window.pageYOffset - stuckTop - 8;
-        if (window.pageYOffset > gy + 4) {
-          window.scrollTo({ top: Math.max(0, gy), behavior: "auto" });
+  /* ---------- 1-A) 메인 페이지: 페이지형 그리드 ---------- */
+  if (mosaicList) {
+    var caseItems = Array.prototype.slice.call(mosaicList.querySelectorAll(".mosaic-item"));
+    var pager = document.getElementById("case-pager");
+    var pagesEl = document.getElementById("case-pager-pages");
+    var statusEl = document.getElementById("case-pager-status");
+    var prevBtn = pager ? pager.querySelector(".pager-prev") : null;
+    var nextBtn = pager ? pager.querySelector(".pager-next") : null;
+
+    var headEl = document.getElementById("case-gallery-head");
+    var kickerEl = document.getElementById("case-gallery-kicker");
+    var titleEl = document.getElementById("case-gallery-title");
+    var countEl = document.getElementById("case-gallery-count");
+    var descEl = document.getElementById("case-gallery-desc");
+
+    var mqDesktop = window.matchMedia("(min-width: 768px)");
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    var activeCat = "all";
+    var perPage = mqDesktop.matches ? 9 : 6;
+    var currentPage = 1;
+    var filtered = caseItems;
+
+    function totalPages() {
+      return Math.max(1, Math.ceil(filtered.length / perPage));
+    }
+
+    function pageNumbers(current, total) {
+      if (total <= 7) {
+        var all = [];
+        for (var n = 1; n <= total; n++) all.push(n);
+        return all;
+      }
+      var wanted = [1, total, current - 1, current, current + 1];
+      if (current <= 4) wanted.push(2, 3, 4, 5);
+      if (current >= total - 3) wanted.push(total - 4, total - 3, total - 2, total - 1);
+      wanted = wanted.filter(function (p) { return p >= 1 && p <= total; });
+      wanted.sort(function (a, b) { return a - b; });
+      var out = [];
+      wanted.forEach(function (p, i) {
+        if (i > 0 && p - wanted[i - 1] > 1) out.push("…");
+        if (out.indexOf(p) === -1) out.push(p);
+      });
+      return out;
+    }
+
+    function renderPager() {
+      if (!pager) return;
+      var pages = totalPages();
+      if (currentPage > pages) currentPage = pages;
+      if (currentPage < 1) currentPage = 1;
+
+      if (prevBtn) prevBtn.disabled = currentPage <= 1;
+      if (nextBtn) nextBtn.disabled = currentPage >= pages;
+      if (statusEl) statusEl.textContent = currentPage + " / " + pages;
+
+      if (!pagesEl) return;
+      var hadFocus = pagesEl.contains(document.activeElement);
+      pagesEl.textContent = "";
+      pageNumbers(currentPage, pages).forEach(function (item) {
+        if (item === "…") {
+          var gap = document.createElement("span");
+          gap.className = "pager-ellipsis";
+          gap.setAttribute("aria-hidden", "true");
+          gap.textContent = "…";
+          pagesEl.appendChild(gap);
+          return;
+        }
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pager-num" + (item === currentPage ? " is-active" : "");
+        btn.setAttribute("data-page", String(item));
+        if (item === currentPage) {
+          btn.setAttribute("aria-current", "page");
+          btn.setAttribute("aria-label", item + "페이지 (현재 페이지)");
+        } else {
+          btn.setAttribute("aria-label", item + "페이지");
+        }
+        btn.textContent = String(item);
+        pagesEl.appendChild(btn);
+      });
+      if (hadFocus) {
+        var active = pagesEl.querySelector(".pager-num.is-active");
+        if (active) active.focus();
+      }
+    }
+
+    function renderGallery() {
+      filtered = caseItems.filter(function (item) {
+        return activeCat === "all" || item.getAttribute("data-cat") === activeCat;
+      });
+      var pages = totalPages();
+      if (currentPage > pages) currentPage = pages;
+      if (currentPage < 1) currentPage = 1;
+
+      var start = (currentPage - 1) * perPage;
+      var end = start + perPage;
+
+      caseItems.forEach(function (item) { item.hidden = true; });
+      filtered.slice(start, end).forEach(function (item) { item.hidden = false; });
+
+      renderPager();
+    }
+
+    function renderHead(chip) {
+      if (!headEl) return;
+      if (activeCat === "all" || !chip) {
+        headEl.hidden = true;
+        if (descEl) descEl.hidden = true;
+        return;
+      }
+      if (kickerEl) kickerEl.textContent = chip.getAttribute("data-kicker") || "";
+      if (titleEl) titleEl.textContent = chip.getAttribute("data-title") || "";
+      if (countEl) countEl.textContent = chip.querySelector("b") ? chip.querySelector("b").textContent : "";
+      if (descEl) {
+        var d = chip.getAttribute("data-desc") || "";
+        descEl.textContent = d;
+        descEl.hidden = !d;
+      }
+      headEl.hidden = false;
+    }
+
+    function scrollToGallery() {
+      var anchor = document.querySelector("#cases .chips-row") || document.getElementById("cases");
+      if (!anchor) return;
+      var header = document.querySelector(".site-header");
+      var headerH = header ? header.getBoundingClientRect().height : 72;
+      var top = anchor.getBoundingClientRect().top + window.pageYOffset - headerH - 12;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
+    }
+
+    function goToPage(page, shouldScroll) {
+      var pages = totalPages();
+      var next = Math.min(Math.max(1, page), pages);
+      if (next === currentPage && !shouldScroll) return;
+      currentPage = next;
+      renderGallery();
+      if (shouldScroll) scrollToGallery();
+    }
+
+    if (pager) {
+      pager.addEventListener("click", function (e) {
+        var pageBtn = e.target.closest ? e.target.closest("button[data-page]") : null;
+        if (pageBtn) {
+          goToPage(parseInt(pageBtn.getAttribute("data-page"), 10), true);
+        } else if (prevBtn && (e.target === prevBtn || prevBtn.contains(e.target))) {
+          goToPage(currentPage - 1, true);
+        } else if (nextBtn && (e.target === nextBtn || nextBtn.contains(e.target))) {
+          goToPage(currentPage + 1, true);
         }
       });
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        activeCat = chip.getAttribute("data-cat");
+        setActiveChip(activeCat);
+        currentPage = 1;
+        renderHead(chip);
+        renderGallery();
+      });
     });
+
+    function onBreakpointChange(e) {
+      var nextPerPage = e.matches ? 9 : 6;
+      if (nextPerPage === perPage) return;
+      // 지금 화면 맨 위에 있던 항목이 새 페이지에서도 보이도록 위치를 옮긴다.
+      var firstItemIndex = (currentPage - 1) * perPage;
+      perPage = nextPerPage;
+      currentPage = Math.floor(firstItemIndex / perPage) + 1;
+      renderGallery();
+    }
+    if (mqDesktop.addEventListener) mqDesktop.addEventListener("change", onBreakpointChange);
+    else if (mqDesktop.addListener) mqDesktop.addListener(onBreakpointChange);
+
+    var activeChip = chips.filter(function (chip) { return chip.getAttribute("data-cat") === "all"; })[0] || null;
+    renderHead(activeChip);
+    renderGallery();
+  } else {
+    /* ---------- 1-B) 전체 페이지(cases.html): 섹션 단위 필터 ---------- */
+    var sections = Array.prototype.slice.call(document.querySelectorAll(".gallery-section[data-cat]"));
+
+    var applyFilter = function (cat) {
+      sections.forEach(function (sec) {
+        var show = cat === "all" || sec.getAttribute("data-cat") === cat;
+        if (show) sec.removeAttribute("hidden");
+        else sec.setAttribute("hidden", "");
+      });
+    };
+
+    if (chips.length && sections.length) {
+      chips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          var cat = chip.getAttribute("data-cat");
+          setActiveChip(cat);
+          applyFilter(cat);
+          // 칩 줄이 화면 위에 고정된 채로, 고른 분류의 첫 부분이 바로 보이게 맞춘다.
+          var gallery = document.querySelector(".gallery");
+          if (!gallery || !chipsBar) return;
+          var header = document.querySelector(".site-header");
+          var stuckTop = (header ? header.getBoundingClientRect().height : 72) +
+            chipsBar.getBoundingClientRect().height;
+          var gy = gallery.getBoundingClientRect().top + window.pageYOffset - stuckTop - 8;
+          if (window.pageYOffset > gy + 4) {
+            window.scrollTo({ top: Math.max(0, gy), behavior: "auto" });
+          }
+        });
+      });
+    }
   }
 
   /* ---------- 2) 라이트박스 ---------- */
@@ -56,8 +244,10 @@
 
   function visibleTiles() {
     return Array.prototype.slice.call(document.querySelectorAll(".tile")).filter(function (t) {
+      var item = t.closest(".mosaic-item");
+      if (item && item.hasAttribute("hidden")) return false;
       var sec = t.closest(".gallery-section");
-      return sec && !sec.hasAttribute("hidden");
+      return !sec || !sec.hasAttribute("hidden");
     });
   }
 

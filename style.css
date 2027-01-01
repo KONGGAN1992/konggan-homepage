@@ -773,6 +773,13 @@ button { font: inherit; }
 .contact-value a:hover { color: var(--blue-600); }
 .contact-sub { margin-top: 4px; color: var(--muted); font-size: .9rem; }
 .contact-item .btn { flex: none; }
+.contact-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: none;
+}
 
 .sns-item {
   display: flex;
@@ -957,6 +964,7 @@ html.js .reveal.is-in { opacity: 1; transform: none; }
 
   .contact-item { flex-direction: column; align-items: stretch; gap: 14px; }
   .contact-item .btn { width: 100%; }
+  .contact-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
 
   .footer-inner { grid-template-columns: 1fr; gap: 28px; }
   .footer-nav { flex-direction: row; flex-wrap: wrap; gap: 4px 18px; }
