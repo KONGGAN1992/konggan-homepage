@@ -525,3 +525,97 @@ body.lb-open { overflow: hidden; }
   .pager-btn { padding: 0 13px; font-size: .9rem; }
   .pager-status { min-width: 64px; font-size: .88rem; }
 }
+
+/* ============================================================
+   스마트스토어(#store) — 셀라 · 미가엘 반주기 설치 현장 모자이크 벽
+   ============================================================ */
+.melody-wall-block {
+  margin-top: 46px;
+  padding-top: 30px;
+  border-top: 1px solid rgba(255, 255, 255, .14);
+}
+.melody-wall-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.melody-wall-title {
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: #fff;
+}
+.melody-wall-more {
+  color: var(--gold);
+  font-weight: 700;
+  font-size: .92rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.melody-wall-more:hover { text-decoration: underline; }
+.melody-wall-more span { font-weight: 700; }
+
+.melody-wall {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.melody-wall li { min-width: 0; }
+.mini-tile {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, .08);
+  cursor: zoom-in;
+  -webkit-tap-highlight-color: transparent;
+}
+.mini-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .3s ease, filter .2s ease;
+}
+.mini-tile:hover img,
+.mini-tile:focus-visible img { transform: scale(1.08); filter: brightness(1.08); }
+
+.melody-wall-note {
+  margin-top: 12px;
+  color: rgba(255, 255, 255, .62);
+  font-size: .84rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 1023px) {
+  .melody-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .melody-wall-block { margin-top: 34px; padding-top: 24px; }
+  .melody-wall { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+  .melody-wall .mini-tile { border-radius: 3px; }
+  .melody-wall-title { font-size: .96rem; }
+  .melody-wall-more { font-size: .88rem; }
+  .melody-wall-note { font-size: .78rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-tile img { transition: none; }
+  .mini-tile:hover img, .mini-tile:focus-visible img { transform: none; }
+}
+
+/* 스토어 제목·설명 바로 아래 공식몰 바로가기 */
+.store-cta-top {
+  margin-top: 22px;
+}
+.store-cta-top .btn { font-size: 1rem; }
