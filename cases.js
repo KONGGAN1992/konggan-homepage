@@ -35,8 +35,8 @@
     var mqDesktop = window.matchMedia("(min-width: 768px)");
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /* 메인 기본 진입 시 전국을 선택·표시한다 (cases.html과 동일). */
-    var DEFAULT_CAT = "nationwide";
+    /* 메인 기본 진입 시 전체를 선택·표시한다 (cases.html과 동일). */
+    var DEFAULT_CAT = "all";
     var activeCat = DEFAULT_CAT;
     var perPage = mqDesktop.matches ? 9 : 6;
     var currentPage = 1;
@@ -201,8 +201,8 @@
   } else {
     /* ---------- 1-B) 전체 페이지(cases.html): 섹션 단위 필터 ---------- */
     var sections = Array.prototype.slice.call(document.querySelectorAll(".gallery-section[data-cat]"));
-    /* 해시(#seoul 등) 없이 들어오면 전국을 기본으로 연다. */
-    var DEFAULT_CAT = "nationwide";
+    /* 해시(#seoul 등) 없이 들어오면 전체를 기본으로 연다. */
+    var DEFAULT_CAT = "all";
 
     var applyFilter = function (cat) {
       sections.forEach(function (sec) {
@@ -263,7 +263,7 @@
         });
       });
 
-      // 첫 진입: 주소에 분류 해시가 있으면 그 분류를, 없으면 기본값(전국)을 연다.
+      // 첫 진입: 주소에 분류 해시가 있으면 그 분류를, 없으면 기본값(전체)을 연다.
       var initial = catFromHash();
       showCategory(initial || DEFAULT_CAT, false);
       window.addEventListener("hashchange", function () {
