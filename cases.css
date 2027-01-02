@@ -633,6 +633,56 @@ body.lb-open { overflow: hidden; }
   .melody-wall-note { font-size: .78rem; }
 }
 
+/* 메가 모자이크 2종 — 셀라 30장(PC 6×5 / 모바일 5×6) · 미가엘 30장(같은 규격) */
+.melody-mosaic-group + .melody-mosaic-group { margin-top: 28px; }
+.melody-mosaic-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.melody-mosaic-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .98rem;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: #fff;
+}
+.melody-mosaic-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+.melody-mosaic-count {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+  color: rgba(255, 255, 255, .78);
+  font-size: .76rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.melody-wall-mega {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+}
+.melody-wall-mega .mini-tile {
+  aspect-ratio: 4 / 3;
+  border-radius: 4px;
+}
+@media (max-width: 767px) {
+  .melody-mosaic-group + .melody-mosaic-group { margin-top: 22px; }
+  .melody-mosaic-head { margin-bottom: 8px; }
+  .melody-mosaic-title { font-size: .92rem; }
+  .melody-mosaic-count { padding: 1px 8px; font-size: .72rem; }
+  .melody-wall-mega { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px; }
+  .melody-wall-mega .mini-tile { border-radius: 3px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mini-tile img { transition: none; }
   .mini-tile:hover img, .mini-tile:focus-visible img { transform: none; }

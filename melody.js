@@ -1,5 +1,5 @@
 /* 공간음향 — 셀라 · 미가엘 반주기
-   1) 스마트스토어 아래 설치 현장 모자이크 벽(#melody-wall) 라이트박스
+   1) 스마트스토어 아래 설치 현장 모자이크 벽(셀라·미가엘 2종, .melody-wall) 라이트박스
    2) '반주기 시공사례 전체 보기' 링크 → #cases 의 '반주기' 탭 활성화 */
 (function () {
   "use strict";
@@ -24,18 +24,17 @@
   });
 
   /* ---------- 2) 설치 현장 모자이크 벽 라이트박스 ---------- */
-  var wall = document.getElementById("melody-wall");
+  var walls = Array.prototype.slice.call(document.querySelectorAll(".melody-wall"));
   var lb = document.getElementById("melody-lightbox");
-  if (!wall || !lb) return;
+  if (!walls.length || !lb) return;
 
-  var tiles = Array.prototype.slice.call(wall.querySelectorAll(".mini-tile"));
   var lbImg = lb.querySelector(".lb-img");
   var lbCap = lb.querySelector(".lb-cap");
   var lbCount = lb.querySelector(".lb-count");
   var btnClose = lb.querySelector(".lb-close");
   var btnPrev = lb.querySelector(".lb-prev");
   var btnNext = lb.querySelector(".lb-next");
-  var index = -1;
+  var current = null;   /* 열려 있는 모자이크 벽: { tiles, index } */
   var lastFocus = null;
 
   function data(tile) {
@@ -49,15 +48,16 @@
   }
 
   function preload(i) {
-    if (i < 0 || i >= tiles.length) return;
+    if (!current || i < 0 || i >= current.tiles.length) return;
     var im = new Image();
-    im.src = data(tiles[i]).src;
+    im.src = data(current.tiles[i]).src;
   }
 
   function show(i) {
-    if (!tiles.length) return;
-    index = (i + tiles.length) % tiles.length;
-    var d = data(tiles[index]);
+    if (!current || !current.tiles.length) return;
+    var n = current.tiles.length;
+    current.index = (i + n) % n;
+    var d = data(current.tiles[current.index]);
     lbImg.src = d.src;
     lbImg.alt = d.alt;
     lbCap.textContent = "";
@@ -69,18 +69,19 @@
       small.textContent = d.group;
       lbCap.appendChild(small);
     }
-    lbCount.textContent = (index + 1) + " / " + tiles.length;
-    preload(index + 1);
-    preload(index - 1);
+    lbCount.textContent = (current.index + 1) + " / " + n;
+    preload(current.index + 1);
+    preload(current.index - 1);
   }
 
-  function open(tile) {
+  function open(tile, tiles) {
     var i = tiles.indexOf(tile);
+    current = { tiles: tiles, index: i < 0 ? 0 : i };
     lastFocus = tile;
     lb.removeAttribute("hidden");
     lb.setAttribute("aria-hidden", "false");
     document.body.classList.add("lb-open");
-    show(i < 0 ? 0 : i);
+    show(current.index);
     btnClose.focus();
   }
 
@@ -92,24 +93,27 @@
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 
-  wall.addEventListener("click", function (e) {
-    var tile = e.target.closest ? e.target.closest(".mini-tile") : null;
-    if (!tile) return;
-    e.preventDefault();
-    open(tile);
+  walls.forEach(function (wall) {
+    var tiles = Array.prototype.slice.call(wall.querySelectorAll(".mini-tile"));
+    wall.addEventListener("click", function (e) {
+      var tile = e.target.closest ? e.target.closest(".mini-tile") : null;
+      if (!tile) return;
+      e.preventDefault();
+      open(tile, tiles);
+    });
   });
 
   lb.addEventListener("click", function (e) {
     if (e.target.closest("[data-mlb-close]")) close();
   });
-  btnPrev.addEventListener("click", function () { show(index - 1); });
-  btnNext.addEventListener("click", function () { show(index + 1); });
+  btnPrev.addEventListener("click", function () { if (current) show(current.index - 1); });
+  btnNext.addEventListener("click", function () { if (current) show(current.index + 1); });
 
   document.addEventListener("keydown", function (e) {
     if (lb.hasAttribute("hidden")) return;
     if (e.key === "Escape") close();
-    else if (e.key === "ArrowLeft") show(index - 1);
-    else if (e.key === "ArrowRight") show(index + 1);
+    else if (e.key === "ArrowLeft") { if (current) show(current.index - 1); }
+    else if (e.key === "ArrowRight") { if (current) show(current.index + 1); }
   });
 
   var sx = 0, sy = 0, tracking = false;
@@ -122,8 +126,8 @@
     tracking = false;
     var t = e.changedTouches[0];
     var dx = t.clientX - sx, dy = t.clientY - sy;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      if (dx < 0) show(index + 1); else show(index - 1);
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4 && current) {
+      if (dx < 0) show(current.index + 1); else show(current.index - 1);
     }
   }, { passive: true });
 })();
