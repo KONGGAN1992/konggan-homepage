@@ -455,6 +455,27 @@ body.lb-open { overflow: hidden; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ---------- 반주기(셀라/미가엘) 탭 전용 — 배지를 사진 좌상단 위로 겹침 ----------
+   사진 아래 캡션 자리를 없애 60장 그리드를 타이트하게. 다른 분류 카드는 그대로. */
+.case-item[data-cat="melody"] figure { position: relative; }
+.case-item[data-cat="melody"] .case-cap {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  max-width: calc(100% - 16px);
+  padding: 0;
+  gap: 0;
+  pointer-events: none;
+}
+.case-item[data-cat="melody"] .case-badge {
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, .92);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 8px rgba(11, 27, 58, .22), 0 0 0 1px rgba(47, 107, 255, .14);
+}
 .case-name {
   display: block;
   max-width: 100%;
@@ -542,6 +563,8 @@ body.lb-open { overflow: hidden; }
   .case-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
   .case-cap { padding: 9px 1px 0; gap: 4px; }
   .case-badge { padding: 3px 8px; font-size: .68rem; }
+  .case-item[data-cat="melody"] .case-cap { top: 6px; left: 6px; max-width: calc(100% - 12px); }
+  .case-item[data-cat="melody"] .case-badge { padding: 3px 8px; font-size: .7rem; }
   .case-name { font-size: .96rem; }
   .case-meta { font-size: .8rem; }
   .pager { gap: 6px; margin-top: 28px; }
