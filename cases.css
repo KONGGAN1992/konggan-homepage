@@ -30,14 +30,17 @@
 .nav a[aria-current="page"] { color: #fff; background: rgba(255, 255, 255, .12); }
 
 .hero-stats {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
   gap: 8px 28px;
   margin-top: 30px;
   padding-top: 18px;
   border-top: 1px solid rgba(255, 255, 255, .14);
   color: rgba(255, 255, 255, .72);
   font-size: .92rem;
+}
+@media (min-width: 721px) {
+  .hero-stats { grid-template-columns: repeat(4, max-content); }
 }
 .hero-stats strong { color: #fff; font-weight: 800; margin-right: 4px; }
 
