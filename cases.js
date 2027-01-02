@@ -35,7 +35,9 @@
     var mqDesktop = window.matchMedia("(min-width: 768px)");
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    var activeCat = "all";
+    /* 메인 기본 진입 시 전국을 선택·표시한다 (cases.html과 동일). */
+    var DEFAULT_CAT = "nationwide";
+    var activeCat = DEFAULT_CAT;
     var perPage = mqDesktop.matches ? 9 : 6;
     var currentPage = 1;
     var filtered = caseItems;
@@ -192,7 +194,8 @@
     if (mqDesktop.addEventListener) mqDesktop.addEventListener("change", onBreakpointChange);
     else if (mqDesktop.addListener) mqDesktop.addListener(onBreakpointChange);
 
-    var activeChip = chips.filter(function (chip) { return chip.getAttribute("data-cat") === "all"; })[0] || null;
+    var activeChip = chips.filter(function (chip) { return chip.getAttribute("data-cat") === activeCat; })[0] || null;
+    setActiveChip(activeCat);
     renderHead(activeChip);
     renderGallery();
   } else {
