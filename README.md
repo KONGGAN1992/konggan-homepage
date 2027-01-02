@@ -86,7 +86,7 @@ konggan-homepage/
 
 - `https://www.konggan.co.kr/melody.html` — 카톡·블로그 공유용 반주기 전용 페이지. `index.html`·`cases.html`의 상단 메뉴 `스마트스토어(반주기 구매)`와 푸터 `스마트스토어`가 이 페이지로 연결된다(`index.html`의 `#store` 섹션은 그대로 유지).
 - OG: 제목 `셀라 · 미가엘 반주기 구매 · 설치 사례 | 공간음향`, 대표 이미지 `assets/cases/melody-sela/sela-10.jpg`.
-- 히어로: `구입처 구매하기 →`(스마트스토어 `https://smartstore.naver.com/konggansmart`) · `문의 전화 010-5226-6973`(`tel:01052266973` — 반주기 문의는 어머니 번호).
+- 히어로: `셀라/미가엘 반주기 구매하기 →`(스마트스토어 `https://smartstore.naver.com/konggansmart`) · `문의 전화 010-5226-6973`(`tel:01052266973` — 반주기 문의는 어머니 번호).
 - 갤러리 60장(`#melody-grid`): 필터 칩 `전체 60` / `셀라 30` / `미가엘 30`(`data-brand="sela|michael"`), 카드는 사진 + 좌상단 `반주기 · 셀라`/`반주기 · 미가엘` 알약 배지뿐. 라이트박스 카운터는 현재 필터 기준(`1 / 60`, `1 / 30`).
 - 고정 4장 규칙은 이 페이지에도 적용: `data-pinned="true"`인 `sela-10` · `sela-15` · `sela-23` · `sela-29`가 전체·셀라 탭 맨 앞. 새 사진은 고정 4장 뒤에 넣는다.
 - `melody.html`의 `sela-23`/`sela-29` alt는 교정본(`삼각대 스탠드 위`, `셀라 반주기 콘솔`). `index.html`의 같은 사진 alt는 옛 문구 그대로 둔다.
