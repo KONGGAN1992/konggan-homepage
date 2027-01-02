@@ -384,6 +384,27 @@ body.lb-open { overflow: hidden; }
   .lb-count { bottom: max(28px, calc(env(safe-area-inset-bottom, 0px) + 14px)); }
   .lb-close { width: 44px; height: 44px; }
 }
+/* 메인 #cases 칩 — 모바일에서 정확히 2줄(3개 + 3개)로 정렬 */
+@media (max-width: 520px) {
+  .chips-row {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    gap: 6px 5px;
+    margin-top: 22px;
+  }
+  .chips-row .chip {
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    gap: 4px;
+    justify-content: center;
+  }
+  .chips-row .chip b { font-size: 10.5px; }
+}
+@media (max-width: 374px) {
+  .chips-row { column-gap: 4px; }
+  .chips-row .chip { padding: 7px 8px; }
+}
 @media (max-width: 420px) {
   .mosaic { --cols: 3; gap: 4px; }
   .mosaic-led { --cols: 3; }
