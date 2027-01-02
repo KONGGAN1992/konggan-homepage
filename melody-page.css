@@ -1,0 +1,62 @@
+/* ============================================================
+   공간음향 — 반주기 전용 페이지 (melody.html)
+   style.css + cases.css(밤의 예배당 · 시공사례 스타일)를 그대로 쓰고
+   이 페이지에만 필요한 것만 얹는다.
+   ============================================================ */
+
+/* ---------- 히어로 — 구매·문의 바로가기 + 대표 스탠드 컷 ---------- */
+.melody-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: 36px 48px;
+}
+.melody-hero-photo {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: rgba(255, 255, 255, .06);
+  box-shadow: 0 26px 60px rgba(0, 0, 0, .38), 0 0 0 1px rgba(255, 255, 255, .08);
+}
+.melody-hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.melody-hero-photo .case-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  color: var(--blue-600);
+  font-size: .76rem;
+  font-weight: 800;
+  line-height: 1.2;
+  box-shadow: 0 2px 10px rgba(11, 27, 58, .28);
+}
+.melody-hero .hero-stats { margin-top: 26px; }
+
+/* ---------- 60장 갤러리 ---------- */
+.melody-cases { padding: 40px 0 84px; }
+.melody-cases-head { margin-bottom: 24px; }
+/* 배지가 사진 위에 겹치는 카드라(캡션 자리 없음) 칸 사이를 촘촘하게 */
+.melody-grid { gap: 16px; margin-top: 0; }
+.melody-grid .case-tile { border-radius: 12px; }
+
+@media (max-width: 900px) {
+  .melody-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .melody-hero-photo { max-width: 560px; }
+}
+@media (max-width: 767px) {
+  .melody-cases { padding: 28px 0 56px; }
+  .melody-cases-head { margin-bottom: 18px; }
+  .melody-grid { gap: 8px; }
+  .melody-grid .case-tile { border-radius: 8px; }
+  .melody-hero-photo .case-badge { top: 8px; left: 8px; padding: 4px 10px; font-size: .72rem; }
+}
