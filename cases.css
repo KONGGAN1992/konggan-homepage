@@ -619,3 +619,16 @@ body.lb-open { overflow: hidden; }
   margin-top: 22px;
 }
 .store-cta-top .btn { font-size: 1rem; }
+
+/* 시공사례 설명 바로 아래 전체보기·지명원 바로가기 */
+.cases-cta-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+.cases-cta-top .btn { font-size: 1rem; }
+
+@media (max-width: 720px) {
+  .cases-cta-top .btn { flex: 1 1 100%; }
+}

@@ -198,6 +198,8 @@
   } else {
     /* ---------- 1-B) 전체 페이지(cases.html): 섹션 단위 필터 ---------- */
     var sections = Array.prototype.slice.call(document.querySelectorAll(".gallery-section[data-cat]"));
+    /* 해시(#seoul 등) 없이 들어오면 전국을 기본으로 연다. */
+    var DEFAULT_CAT = "nationwide";
 
     var applyFilter = function (cat) {
       sections.forEach(function (sec) {
@@ -207,23 +209,62 @@
       });
     };
 
+    // 주소의 해시(#seoul, #nationwide, #all …)에 맞는 분류를 찾는다.
+    var catFromHash = function () {
+      var h = (window.location.hash || "").replace(/^#/, "");
+      if (!h) return "";
+      try { h = decodeURIComponent(h); } catch (err) { /* 적힌 그대로 쓴다 */ }
+      var found = "";
+      sections.forEach(function (sec) { if (sec.id === h) found = sec.getAttribute("data-cat"); });
+      if (!found) {
+        chips.forEach(function (chip) { if (chip.getAttribute("data-cat") === h) found = h; });
+      }
+      return found;
+    };
+
+    // 탭을 바꾸면 주소의 해시도 함께 바꿔 새로고침·링크 공유 때도 같은 분류가 열리게 한다. (방문 기록은 늘리지 않음)
+    var rememberHash = function (cat) {
+      try {
+        var base = window.location.pathname + window.location.search;
+        window.history.replaceState(null, "", cat === "all" ? base : "#" + cat);
+      } catch (err) { /* 주소를 바꿀 수 없는 환경이면 그냥 둔다 */ }
+    };
+
+    var showCategory = function (cat, updateHash) {
+      setActiveChip(cat);
+      applyFilter(cat);
+      if (updateHash) rememberHash(cat);
+    };
+
+    // 칩 줄이 화면 위에 고정된 채로, 고른 분류의 첫 부분이 바로 보이게 맞춘다.
+    var alignGalleryTop = function () {
+      var gallery = document.querySelector(".gallery");
+      if (!gallery || !chipsBar) return;
+      var header = document.querySelector(".site-header");
+      var stuckTop = (header ? header.getBoundingClientRect().height : 72) +
+        chipsBar.getBoundingClientRect().height;
+      var gy = gallery.getBoundingClientRect().top + window.pageYOffset - stuckTop - 8;
+      if (window.pageYOffset > gy + 4) {
+        window.scrollTo({ top: Math.max(0, gy), behavior: "auto" });
+      }
+    };
+
     if (chips.length && sections.length) {
       chips.forEach(function (chip) {
         chip.addEventListener("click", function () {
           var cat = chip.getAttribute("data-cat");
-          setActiveChip(cat);
-          applyFilter(cat);
-          // 칩 줄이 화면 위에 고정된 채로, 고른 분류의 첫 부분이 바로 보이게 맞춘다.
-          var gallery = document.querySelector(".gallery");
-          if (!gallery || !chipsBar) return;
-          var header = document.querySelector(".site-header");
-          var stuckTop = (header ? header.getBoundingClientRect().height : 72) +
-            chipsBar.getBoundingClientRect().height;
-          var gy = gallery.getBoundingClientRect().top + window.pageYOffset - stuckTop - 8;
-          if (window.pageYOffset > gy + 4) {
-            window.scrollTo({ top: Math.max(0, gy), behavior: "auto" });
-          }
+          showCategory(cat, true);
+          alignGalleryTop();
+          // 전체처럼 섹션이 한꺼번에 나타날 때는 브라우저가 보던 위치를 붙잡아 두므로, 자리를 잡은 뒤 한 번 더 맞춘다.
+          window.requestAnimationFrame(alignGalleryTop);
         });
+      });
+
+      // 첫 진입: 주소에 분류 해시가 있으면 그 분류를, 없으면 기본값(전국)을 연다.
+      var initial = catFromHash();
+      showCategory(initial || DEFAULT_CAT, false);
+      window.addEventListener("hashchange", function () {
+        showCategory(catFromHash() || DEFAULT_CAT, false);
       });
     }
   }
